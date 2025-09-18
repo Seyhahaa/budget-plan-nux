@@ -17,9 +17,9 @@ function editExspense(item){
 
 }
 
+const budgetStore = useBudgetStore()
+const {data } = storeToRefs(budgetStore)
 
-const budgetStore = useBudgetStore();
-const { data } = storeToRefs(budgetStore);
 const {data: getExpense} = useConvexQuery(api.expense.get,{})
 
 </script>

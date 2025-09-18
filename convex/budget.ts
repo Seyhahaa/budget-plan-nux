@@ -31,10 +31,10 @@ export const createBudget = mutation({
 
     // 3. Return combined result
     return { 
-      budgetId: args.budgetId,
-      total: budget?.amount, 
-      expense: expenses?.map(e => e.amount).reduce((a, b) => a + b, 0) || 0,
-      budgetName: budget?.title,
+      _id: args.budgetId,
+      amount: budget?.amount, 
+      totalExpense: expenses?.map(e => e.amount).reduce((a, b) => a + b, 0) || 0,
+      title: budget?.title,
       icon: budget?.icon
      };
   },
@@ -51,27 +51,20 @@ export const createBudget = mutation({
     handler: async (ctx, args) => {
       // Fetch all expenses
       const expenses = await ctx.db.query("expense").collect();
+      const budgets = await ctx.db.query("budget").collect();
   
       // Group by budgetId and sum amounts
       const totals: Record<string, number> = {};
       for (const expense of expenses) {
-        const budgetId = expense.budgetId;
-        totals[budgetId] = (totals[budgetId] ?? 0) + expense.amount;
+        const _id = expense.budgetId;
+        totals[_id] = (totals[_id] ?? 0) + expense.amount;
       }
   
       // Optionally, join with budget table to get budget details
-      const results = await Promise.all(
-        Object.entries(totals).map(async ([budgetId, expense]) => {
-          const budget = await ctx.db.get(budgetId as any);
-          return {
-            budgetId,
-            total: budget?.amount || 0,
-            expense,
-            budgetName: budget?.title,
-            icon: (budget && "icon" in budget) ? budget.icon : undefined // or any other budget field
-          };
-        })
-      );
+      const results = budgets.map(budget => ({
+        ...budget,
+        totalExpense: totals[budget._id] ?? 0
+      }));
       return results;
     },
   });

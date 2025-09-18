@@ -1,8 +1,7 @@
 <script setup>
 import { api } from '~/convex/_generated/api';
 
-const budgetStore = useBudgetStore();
-const { data } = storeToRefs(budgetStore);
+const {data, isPending} = useConvexQuery(api.budget.getBudgetList,{}) 
 
 const {data: getExpenseList} = useConvexQuery(api.expense.get, {})
 
